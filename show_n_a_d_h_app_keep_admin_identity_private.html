@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N.A.D.H — Squad Chat & NEXUS AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+        }
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            background-color: #030712;
+            color: #ecfeff;
+            overflow: hidden;
+        }
+        .nadh-bg {
+            background-color: #030712;
+            background-image:
+                radial-gradient(ellipse 65% 50% at 15% 10%, rgba(6, 182, 212, 0.24), transparent 60%),
+                radial-gradient(ellipse 55% 45% at 88% 85%, rgba(16, 185, 129, 0.18), transparent 60%),
+                radial-gradient(ellipse 45% 40% at 50% 50%, rgba(14, 116, 144, 0.12), transparent 70%),
+                linear-gradient(rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+        }
+        .glass-panel {
+            background: rgba(7, 16, 29, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(34, 211, 238, 0.22);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+        .glass-card {
+            background: rgba(11, 24, 41, 0.75);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        .bubble-me {
+            background: linear-gradient(135deg, #0e7490 0%, #06b6d4 55%, #10b981 100%);
+            border: 1px solid rgba(165, 243, 252, 0.45);
+            border-radius: 18px 4px 18px 18px;
+            box-shadow: 0 8px 24px rgba(6, 182, 212, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        }
+        .bubble-member {
+            background: rgba(12, 25, 43, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(34, 211, 238, 0.24);
+            border-left: 3px solid #22d3ee;
+            border-radius: 4px 18px 18px 18px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+        .bubble-nexus {
+            background: linear-gradient(135deg, rgba(6, 42, 46, 0.92) 0%, rgba(9, 20, 36, 0.95) 100%);
+            border: 1px solid rgba(52, 211, 153, 0.48);
+            border-left: 3px solid #34d399;
+            border-radius: 4px 18px 18px 18px;
+            box-shadow: 0 8px 28px rgba(16, 185, 129, 0.22);
+        }
+        @keyframes nexusPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.55), 0 8px 24px rgba(16, 185, 129, 0.55); }
+            50% { box-shadow: 0 0 0 6px rgba(34, 211, 238, 0), 0 10px 28px rgba(6, 182, 212, 0.75); }
+        }
+        .nexus-meta-orb {
+            background: linear-gradient(135deg, #0891b2 0%, #06b6d4 50%, #10b981 100%);
+            animation: nexusPulse 2.8s infinite;
+        }
+        .msg-action-bar {
+            opacity: 0.65;
+            transition: opacity 0.15s ease;
+        }
+        .msg-row:hover .msg-action-bar,
+        .msg-row:focus-within .msg-action-bar {
+            opacity: 1;
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(34, 211, 238, 0.35);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="nadh-bg flex flex-col h-full w-full">
+
+    <!-- Toast Notification -->
+    <div id="nadh-toast" class="fixed top-4 right-4 z-50 hidden max-w-xs glass-panel border-cyan-400/60 text-cyan-100 text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl"></div>
+
+    <!-- Stealth Panic Overlay -->
+    <div id="stealth-overlay" class="hidden fixed inset-0 z-50 bg-slate-950 text-slate-200 p-6 sm:p-10 overflow-y-auto">
+        <div class="max-w-3xl mx-auto space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h2 class="text-lg font-bold text-slate-100">Algorithm & Data Structures — Lecture Notes</h2>
+                <button type="button" onclick="toggleStealthMode(false)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300">
+                    Return
+                </button>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+                1. Binary Search Tree (BST): Average lookup time complexity is O(log n), worst-case O(n) when unbalanced.
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+                2. Dynamic Programming: Overlapping subproblems + optimal substructure using memoization or tabulation.
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== ENTRY / LOGIN VIEW ==================== -->
+    <div id="view-entry" class="flex-1 w-full h-full flex items-center justify-center p-4 overflow-y-auto">
+        <div id="entry-card" class="w-full max-w-md glass-panel rounded-3xl overflow-hidden relative transition-all duration-300 border-cyan-400/35">
+            <div id="entry-top-bar" class="h-1.5 w-full bg-gradient-to-r from-sky-500 via-cyan-400 to-blue-500 transition-all duration-300"></div>
+            <div class="p-6 sm:p-8 space-y-5">
+                <div class="text-center space-y-2">
+                    <div id="entry-pill-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-bold tracking-widest uppercase text-cyan-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                        Member Quick Access
+                    </div>
+                    <div id="entry-logo-box" class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-cyan-500/25 via-sky-500/20 to-blue-500/25 border border-cyan-400/50 flex items-center justify-center shadow-xl shadow-cyan-950/60 transition-all p-2">
+                        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_10px_rgba(34,211,238,0.65)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="nadhCrestGrad" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#34D399"/>
+                                    <stop offset="50%" stop-color="#22D3EE"/>
+                                    <stop offset="100%" stop-color="#FBBF24"/>
+                                </linearGradient>
+                            </defs>
+                            <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" stroke="url(#nadhCrestGrad)" stroke-width="4" fill="rgba(6,24,34,0.85)"/>
+                            <polygon points="60,16 98,38 98,82 60,104 22,82 22,38" stroke="#22D3EE" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 3"/>
+                            <path d="M35 76V44L53 76V44" stroke="url(#nadhCrestGrad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M67 44V76M85 44V76M67 60H85" stroke="#ECFEFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="60" cy="24" r="3.5" fill="#FBBF24"/>
+                            <circle cx="60" cy="96" r="3" fill="#34D399"/>
+                        </svg>
+                    </div>
+                    <h1 id="entry-main-title" class="font-display text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-sky-200 bg-clip-text text-transparent">Welcome Back</h1>
+                    <p id="entry-role-hint" class="text-xs text-cyan-100/80">Sign in with your Username & Password • New signups join as Members</p>
+                </div>
+
+                <!-- Sign Up / Login Switch -->
+                <div class="grid grid-cols-2 bg-black/45 p-1 rounded-2xl border border-cyan-500/25">
+                    <button type="button" id="btn-mode-signup" onclick="setEntryMode('signup')" class="py-2.5 rounded-xl text-xs font-semibold text-cyan-100/75 hover:text-white transition">
+                        ✨ Create Account
+                    </button>
+                    <button type="button" id="btn-mode-login" onclick="setEntryMode('login')" class="py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-cyan-500 to-sky-400 text-slate-950 shadow-md transition">
+                        🔐 Login
+                    </button>
+                </div>
+
+                <div class="space-y-3">
+                    <!-- Signup-Only Display Name Field -->
+                    <div id="signup-extra-name" class="hidden">
+                        <label class="block text-xs font-semibold text-emerald-200/90 mb-1">Display Name (Squad Nickname)</label>
+                        <input id="entry-display-name" type="text" placeholder="e.g. Nimar Boss" class="w-full bg-[#091a20] border border-emerald-500/35 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+
+                    <div>
+                        <label id="lbl-username" class="block text-xs font-semibold text-cyan-200/90 mb-1">Username</label>
+                        <input id="entry-username" type="text" placeholder="Enter your username" autocomplete="username" class="w-full bg-[#091a20] border border-cyan-500/35 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+
+                    <div>
+                        <label id="lbl-password" class="block text-xs font-semibold text-cyan-200/90 mb-1">Password</label>
+                        <input id="entry-password" type="password" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitEntry();}" class="w-full bg-[#091a20] border border-cyan-500/35 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+
+                    <!-- Signup-Only Confirm Password Field -->
+                    <div id="signup-extra-confirm" class="hidden">
+                        <label class="block text-xs font-semibold text-emerald-200/90 mb-1">Confirm Password</label>
+                        <input id="entry-confirm-password" type="password" placeholder="Re-enter password" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitEntry();}" class="w-full bg-[#091a20] border border-emerald-500/35 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+                </div>
+
+                <button type="button" id="entry-submit-btn" onclick="submitEntry()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-400 hover:brightness-105 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-950/60 transition">
+                    Login to N.A.D.H
+                </button>
+
+                <div class="pt-3 border-t border-cyan-500/20 flex items-center justify-between text-[11px] text-cyan-100/70">
+                    <span id="admin-claim-badge">N.A.D.H Squad Lounge</span>
+                    <button type="button" onclick="resetSquadAccounts()" class="text-cyan-300 hover:text-white font-semibold underline">
+                        Reset Accounts
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== WAITING ROOM VIEW ==================== -->
+    <div id="view-waiting" class="hidden flex-1 w-full h-full flex items-center justify-center p-4">
+        <div class="w-full max-w-md glass-panel rounded-3xl p-6 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 font-bold text-lg">
+                ⏳
+            </div>
+            <h2 class="text-xl font-bold text-white">Waiting for N.A.D.H Admin Approval</h2>
+            <p id="waiting-desc" class="text-xs text-cyan-100/80 leading-relaxed">
+                Your join request has been sent to the Admin. Once allowed, you can chat with the squad and use NEXUS AI.
+            </p>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+                <button type="button" onclick="approveCurrentWaitingUser()" class="py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-500 text-slate-950 text-xs font-extrabold transition">
+                    Approve Now (Demo)
+                </button>
+                <button type="button" onclick="backToEntry()" class="py-2.5 rounded-xl bg-[#0b1829] hover:bg-cyan-500/15 border border-cyan-500/30 text-cyan-200 text-xs font-semibold transition">
+                    Back to Login
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CHAT + NEXUS AI VIEW ==================== -->
+    <div id="view-chat" class="hidden flex-1 w-full h-full flex flex-col md:flex-row gap-2.5 sm:gap-3.5 p-2 sm:p-3.5 overflow-hidden">
+
+        <!-- Left Squad & Admin Floating Glass Sidebar -->
+        <aside id="squad-sidebar" class="w-full md:w-72 lg:w-80 max-h-48 md:max-h-full glass-panel rounded-2xl sm:rounded-3xl flex flex-col shrink-0 overflow-hidden">
+            <div class="h-14 md:h-16 px-4 bg-white/[0.03] border-b border-cyan-400/20 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="me-avatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 text-slate-950 font-display font-extrabold text-xs flex items-center justify-center shrink-0 shadow-md">NA</div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span id="me-name" class="text-sm font-bold text-white truncate">Admin</span>
+                            <span id="me-badge" class="px-1.5 py-0.5 text-[9px] font-extrabold rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 shrink-0">ADMIN</span>
+                        </div>
+                        <p class="text-[11px] text-cyan-200/80 truncate flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> N.A.D.H Command
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="copySquadInvite()" title="Copy Squad Invite" class="px-2.5 py-1 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/35 text-[11px] text-cyan-100 font-semibold transition">
+                        Invite
+                    </button>
+                    <button type="button" onclick="backToEntry()" title="Switch User" class="px-2.5 py-1 rounded-xl bg-white/[0.06] hover:bg-cyan-500/25 text-[11px] text-cyan-200 font-semibold transition">
+                        Switch
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-3 md:p-3.5 space-y-4">
+                <!-- Pending Gatekeeper Requests -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-cyan-300">Gatekeeper Queue</span>
+                        <span id="pending-count" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 font-bold">0</span>
+                    </div>
+                    <div id="pending-list" class="space-y-2">
+                        <div class="text-xs text-cyan-100/60 glass-card rounded-2xl p-3 text-center">
+                            No pending requests
+                        </div>
+                    </div>
+                    <button type="button" onclick="simulateMemberRequest()" class="mt-2 w-full py-2 rounded-xl bg-white/[0.04] hover:bg-cyan-500/20 border border-dashed border-cyan-400/35 text-cyan-200 text-xs font-semibold transition">
+                        + Add Waiting Member Request
+                    </button>
+                </div>
+
+                <!-- Squad Members -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-cyan-100/75">Active Squad</span>
+                        <span id="member-count" class="text-[11px] text-cyan-300 font-bold">1</span>
+                    </div>
+                    <div id="members-list" class="space-y-1.5"></div>
+                </div>
+
+                <!-- Admin & Squad Controls -->
+                <div class="pt-3 border-t border-cyan-400/20 space-y-2">
+                    <button type="button" onclick="openPollModal()" class="w-full py-2 px-3 rounded-xl glass-card hover:border-cyan-400/50 text-cyan-100 text-xs font-bold flex items-center justify-between transition">
+                        <span>📊 Launch Squad Poll</span>
+                        <span class="text-cyan-300">+</span>
+                    </button>
+                    <button type="button" onclick="toggleNexusPanel(true)" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-600/40 via-teal-600/35 to-emerald-600/40 hover:from-cyan-600/60 hover:to-emerald-600/60 border border-cyan-300/45 text-white text-xs font-bold flex items-center justify-between shadow-lg shadow-cyan-950/40 transition">
+                        <span>✨ NEXUS AI Studio</span>
+                        <span>→</span>
+                    </button>
+                    <button type="button" onclick="clearSquadChat()" class="w-full py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-300 text-xs font-semibold transition">
+                        Purge Squad Feed
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Group Chat Floating Glass Stage -->
+        <section class="flex-1 flex flex-col min-w-0 min-h-0 h-full glass-panel rounded-2xl sm:rounded-3xl overflow-hidden">
+            <header class="h-16 px-4 sm:px-5 bg-white/[0.03] border-b border-cyan-400/20 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="relative shrink-0">
+                        <div id="group-avatar-display" class="w-11 h-11 rounded-2xl bg-[#061822] flex items-center justify-center font-display font-extrabold text-sm text-cyan-200 overflow-hidden border border-cyan-300/50 shadow-lg p-1">
+                            <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" stroke="#22D3EE" stroke-width="5" fill="rgba(8,32,46,0.95)"/>
+                                <path d="M35 76V44L53 76V44" stroke="#34D399" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M67 44V76M85 44V76M67 60H85" stroke="#ECFEFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="60" cy="23" r="4" fill="#FBBF24"/>
+                            </svg>
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#07101d]"></span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h2 id="group-title-display" class="font-display text-sm sm:text-base font-bold text-white truncate">N.A.D.H Private Squad</h2>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-bold text-cyan-200">
+                                LIVE HUB
+                            </span>
+                        </div>
+                        <p id="chat-subtitle" class="text-xs text-cyan-100/75 truncate">Tag @nexus for AI text, images & files</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <span id="nexus-status-chip" class="hidden text-xs px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/45 text-emerald-100 font-semibold animate-pulse">
+                        ✨ NEXUS...
+                    </span>
+                    <button type="button" onclick="toggleSearchBar()" title="Search Messages" class="p-2 rounded-xl bg-white/[0.05] hover:bg-cyan-500/25 border border-cyan-400/25 text-cyan-200 text-xs font-bold transition">
+                        🔍
+                    </button>
+                    <button type="button" onclick="toggleStealthMode(true)" title="Stealth Panic Mode (Ctrl+Shift+X)" class="p-2 rounded-xl bg-white/[0.05] hover:bg-cyan-500/25 border border-cyan-400/25 text-cyan-200 text-xs font-bold transition">
+                        🛡️
+                    </button>
+                    <button type="button" onclick="openGroupProfileModal()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600/35 to-emerald-600/30 hover:from-cyan-600/50 hover:to-emerald-600/45 border border-cyan-300/35 text-white text-xs font-bold transition whitespace-nowrap">
+                        Squad Profile
+                    </button>
+                </div>
+            </header>
+
+            <!-- Search Filter Strip -->
+            <div id="chat-search-bar" class="hidden px-4 py-2 bg-black/30 border-b border-cyan-400/20 flex items-center gap-2 shrink-0">
+                <input id="chat-search-input" type="text" oninput="renderMessages()" placeholder="Search N.A.D.H messages or sender..." class="flex-1 bg-white/[0.06] border border-cyan-400/30 focus:border-cyan-300 rounded-xl px-3 py-1.5 text-xs text-white outline-none">
+                <button type="button" onclick="clearSearchFilter()" class="text-xs text-cyan-300 hover:text-white font-semibold px-2">Close</button>
+            </div>
+
+            <!-- Messages Scroll Box + Small Meta-Style NEXUS Orb -->
+            <div class="relative flex-1 min-h-0 flex flex-col">
+                <div id="chat-messages" class="flex-1 overflow-y-auto px-4 sm:px-5 py-4 pb-16 space-y-3.5 flex flex-col"></div>
+
+                <!-- Small Floating Meta AI Style NEXUS Orb -->
+                <button
+                    type="button"
+                    id="nexus-floating-orb"
+                    onclick="toggleNexusPanel(true)"
+                    title="Ask NEXUS AI"
+                    class="nexus-meta-orb absolute bottom-3.5 right-4 z-20 h-9 px-3.5 rounded-full border border-white/50 flex items-center gap-1.5 text-slate-950 text-[11px] font-display font-extrabold tracking-wider hover:scale-105 active:scale-95 transition">
+                    <span class="w-2 h-2 rounded-full bg-slate-950 animate-ping"></span>
+                    <span>NEXUS</span>
+                </button>
+            </div>
+
+            <!-- Attached File Preview Strip -->
+            <div id="chat-file-preview" class="hidden px-4 py-2 bg-black/35 border-t border-cyan-400/20 flex items-center justify-between text-xs">
+                <span id="chat-file-label" class="text-cyan-200 font-medium truncate">file.txt</span>
+                <button type="button" onclick="clearChatFile()" class="text-red-300 hover:text-red-200 font-semibold">Remove</button>
+            </div>
+
+            <!-- Reply Quote Bar -->
+            <div id="reply-preview-bar" class="hidden px-4 py-2 bg-cyan-950/50 border-t border-cyan-400/35 flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0 border-l-2 border-emerald-400 pl-2.5">
+                    <div id="reply-preview-sender" class="font-bold text-emerald-300 truncate">Replying to...</div>
+                    <div id="reply-preview-text" class="text-cyan-100/80 truncate">Message snippet</div>
+                </div>
+                <button type="button" onclick="clearReplyTarget()" class="text-cyan-300 hover:text-white font-bold shrink-0">✕</button>
+            </div>
+
+            <!-- Floating Capsule Composer -->
+            <footer class="p-2.5 sm:p-3 bg-white/[0.02] border-t border-cyan-400/20 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 bg-black/45 border border-cyan-400/30 focus-within:border-cyan-300/70 rounded-2xl p-1.5 shadow-inner">
+                    <label title="Share File or Image" class="p-2 rounded-xl bg-white/[0.05] hover:bg-cyan-500/25 text-cyan-200 cursor-pointer text-xs font-bold shrink-0 transition">
+                        📎
+                        <input id="chat-file-input" type="file" class="hidden" onchange="handleChatFileSelect(event)">
+                    </label>
+                    <button type="button" onclick="openPollModal()" title="Create Squad Poll" class="p-2 rounded-xl bg-white/[0.05] hover:bg-cyan-500/25 text-cyan-200 text-xs font-bold shrink-0 transition">
+                        📊
+                    </button>
+                    <button type="button" id="voice-rec-btn" onclick="toggleVoiceRecording()" title="Record Voice Note" class="p-2 rounded-xl bg-white/[0.05] hover:bg-cyan-500/25 text-cyan-200 text-xs font-bold shrink-0 transition">
+                        🎤
+                    </button>
+                    <input id="chat-input" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();sendSquadMessage();}" placeholder="Transmit to N.A.D.H or @nexus draw..." class="flex-1 bg-transparent px-2.5 py-1.5 text-sm text-white placeholder-cyan-100/45 outline-none min-w-0">
+                    <button type="button" onclick="sendSquadMessage()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-400 hover:from-cyan-400 hover:to-emerald-300 text-slate-950 text-xs sm:text-sm font-extrabold shrink-0 shadow-lg shadow-cyan-950/60 transition">
+                        Send
+                    </button>
+                </div>
+            </footer>
+        </section>
+
+        <!-- ==================== NEXUS AI FLOATING GLASS DRAWER ==================== -->
+        <aside id="nexus-panel" class="hidden fixed sm:static inset-2 sm:inset-auto z-40 w-auto sm:w-96 glass-panel rounded-2xl sm:rounded-3xl border-emerald-400/40 flex flex-col shrink-0 overflow-hidden">
+            <div class="h-16 px-4 bg-gradient-to-r from-cyan-950/60 to-emerald-950/50 border-b border-cyan-400/30 flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-display text-sm font-bold text-white">NEXUS AI</span>
+                        <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-md bg-emerald-500/25 text-emerald-200 border border-emerald-300/40">CORE v3</span>
+                    </div>
+                    <p class="text-[11px] text-cyan-100/80">Text • Image Gen • File Intel</p>
+                </div>
+                <button type="button" onclick="toggleNexusPanel(false)" class="px-2.5 py-1 rounded-xl bg-white/[0.08] hover:bg-cyan-500/30 text-xs text-cyan-100 font-semibold">
+                    Close
+                </button>
+            </div>
+
+            <!-- Quick Prompts -->
+            <div class="p-2.5 border-b border-cyan-500/20 flex gap-1.5 overflow-x-auto shrink-0">
+                <button type="button" onclick="runNexusPrompt('Draw a glowing cyan cyberpunk wolf in night city')" class="px-2.5 py-1 rounded-full bg-[#0b1829] hover:bg-cyan-600/30 border border-cyan-400/35 text-[11px] text-cyan-200 whitespace-nowrap">
+                    🎨 Draw Wolf
+                </button>
+                <button type="button" onclick="runNexusPrompt('Give 3 fun ideas for our N.A.D.H squad today')" class="px-2.5 py-1 rounded-full bg-[#0b1829] hover:bg-cyan-600/30 border border-cyan-400/35 text-[11px] text-cyan-200 whitespace-nowrap">
+                    ⚡ Squad Ideas
+                </button>
+                <button type="button" onclick="runNexusPrompt('Tell a short funny joke in Tanglish')" class="px-2.5 py-1 rounded-full bg-[#0b1829] hover:bg-cyan-600/30 border border-cyan-400/35 text-[11px] text-cyan-200 whitespace-nowrap">
+                    😂 Joke
+                </button>
+            </div>
+
+            <div id="nexus-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 flex flex-col">
+                <div class="glass-card rounded-2xl p-3 text-xs text-cyan-100/85 space-y-1">
+                    <div class="font-bold text-white">Vanakkam! I am NEXUS AI.</div>
+                    <div>Ask questions, generate images, or attach a file/image to analyze and share with N.A.D.H.</div>
+                </div>
+            </div>
+
+            <div id="nexus-file-strip" class="hidden px-3 py-1.5 bg-[#0b1829] border-t border-cyan-500/25 flex items-center justify-between text-xs">
+                <span id="nexus-file-name" class="text-cyan-200 truncate">doc.txt</span>
+                <button type="button" onclick="clearNexusFile()" class="text-red-300 font-semibold">Clear</button>
+            </div>
+
+            <div class="p-3 bg-[#081220] border-t border-cyan-500/25 flex items-center gap-2 shrink-0">
+                <label title="Attach File for NEXUS" class="p-2.5 rounded-xl bg-[#0e1e33] border border-cyan-500/30 text-cyan-200 cursor-pointer text-xs font-bold shrink-0">
+                    📎
+                    <input id="nexus-file-input" type="file" class="hidden" onchange="handleNexusFileSelect(event)">
+                </label>
+                <input id="nexus-input" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();sendNexusDirect();}" placeholder="Ask NEXUS or draw an image..." class="flex-1 bg-[#0e1e33] border border-cyan-500/30 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
+                <button type="button" onclick="sendNexusDirect()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-400 text-slate-950 text-xs font-extrabold shrink-0">
+                    Ask
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==================== GROUP PROFILE MODAL ==================== -->
+    <div id="group-profile-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-md glass-panel rounded-3xl overflow-hidden">
+            <div class="px-5 py-4 bg-white/[0.03] border-b border-cyan-500/25 flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-white">Edit N.A.D.H Group Profile</h3>
+                <button type="button" onclick="closeGroupProfileModal()" class="text-xs text-cyan-200/75 hover:text-white font-semibold">Close</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="flex items-center gap-4">
+                    <div id="group-profile-preview" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center font-extrabold text-base text-slate-950 shrink-0 overflow-hidden border border-cyan-300/40 p-1.5">
+                        NDH
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="inline-block px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-xs font-bold text-cyan-100 cursor-pointer transition">
+                            Change Group Photo
+                            <input id="group-photo-input" type="file" accept="image/*" class="hidden" onchange="handleGroupPhotoChange(event)">
+                        </label>
+                        <button type="button" onclick="resetGroupPhoto()" class="block text-[11px] text-cyan-300 hover:text-white underline">
+                            Use Badge Text Instead
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-cyan-100/80 mb-1">Group Name</label>
+                    <input id="edit-group-name" type="text" class="w-full bg-[#0b1829] border border-cyan-500/30 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-cyan-100/80 mb-1">Badge Text (when no photo)</label>
+                    <input id="edit-group-badge" type="text" maxlength="4" oninput="renderGroupProfilePreview()" class="w-full bg-[#0b1829] border border-cyan-500/30 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-sm text-white uppercase outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-cyan-100/80 mb-1">Group Tagline / Description</label>
+                    <input id="edit-group-tagline" type="text" class="w-full bg-[#0b1829] border border-cyan-500/30 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeGroupProfileModal()" class="px-4 py-2 rounded-xl bg-white/[0.06] text-xs font-semibold text-cyan-200">Cancel</button>
+                    <button type="button" onclick="saveGroupProfile()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-400 text-xs font-extrabold text-slate-950">Save Profile</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SQUAD POLL MODAL ==================== -->
+    <div id="poll-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-md glass-panel rounded-3xl overflow-hidden">
+            <div class="px-5 py-4 bg-white/[0.03] border-b border-cyan-500/25 flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-white">Create N.A.D.H Squad Poll</h3>
+                <button type="button" onclick="closePollModal()" class="text-xs text-cyan-200/75 hover:text-white font-semibold">Close</button>
+            </div>
+            <div class="p-5 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-cyan-100/80 mb-1">Question</label>
+                    <input id="poll-question" type="text" placeholder="e.g. Tonight what game / movie?" class="w-full bg-[#0b1829] border border-cyan-500/30 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-cyan-100/80 mb-1">Option 1</label>
+                    <input id="poll-opt-1" type="text" placeholder="e.g. Valorant / BGMI" class="w-full bg-[#0b1829] border border-cyan-500/30 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-cyan-100/80 mb-1">Option 2</label>
+                    <input id="poll-opt-2" type="text" placeholder="e.g. Movie Night" class="w-full bg-[#0b1829] border border-cyan-500/30 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-cyan-100/80 mb-1">Option 3 (Optional)</label>
+                    <input id="poll-opt-3" type="text" placeholder="e.g. Late Night Chill" class="w-full bg-[#0b1829] border border-cyan-500/30 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closePollModal()" class="px-4 py-2 rounded-xl bg-white/[0.06] text-xs font-semibold text-cyan-200">Cancel</button>
+                    <button type="button" onclick="createSquadPoll()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-400 text-xs font-extrabold text-slate-950">Post Poll</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API & Storage Configuration
+        const GEMINI_API_KEY = typeof __gemini_api_key !== 'undefined' ? __gemini_api_key : '';
+        const TEXT_MODEL = 'gemini-2.5-flash';
+        const IMAGE_MODEL = 'imagen-3.0-generate-002';
+        const STORAGE_KEY = 'nadh_squad_accounts_v1';
+
+        // Pre-seeded Founder Admin so public launch keeps Admin ownership locked
+        const FOUNDER_ADMIN = {
+            id: 'u_founder_nadh_admin',
+            name: 'FOLEW',
+            username: 'NIMAR 7063',
+            password: '2011@$@$',
+            role: 'admin',
+            status: 'approved',
+            online: true
+        };
+
+        let entryMode = 'login';
+        let currentUser = null;
+        let pendingFile = null;
+        let nexusFile = null;
+        let nexusHistory = [];
+        let requestCounter = 1;
+        let draftGroupPhoto = null;
+        let replyTarget = null;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecordingVoice = false;
+        const QUICK_REACTIONS = ['❤️', '😂', '👍', '🔥'];
+
+        const state = {
+            groupProfile: {
+                name: 'N.A.D.H Private Squad',
+                badge: 'NADH',
+                tagline: 'Tag @nexus for AI text, images & files',
+                photoData: null
+            },
+            members: [],
+            messages: [
+                {
+                    id: 'm_1',
+                    sender: 'NEXUS AI',
+                    role: 'ai',
+                    type: 'text',
+                    text: 'N.A.D.H Squad Lounge is ready! Type @nexus followed by any question or "draw ..." to generate images, share files, voice notes, or create live squad polls.',
+                    reactions: { '🔥': ['NEXUS AI'] },
+                    time: nowTime()
+                }
+            ]
+        };
+
+        // Load accounts from localStorage and ensure Founder Admin is present
+        function loadSavedMembers() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        state.members = parsed;
+                    }
+                }
+            } catch (e) {
+                state.members = [];
+            }
+            const adminIdx = state.members.findIndex(m => m.role === 'admin' || m.id === FOUNDER_ADMIN.id);
+            if (adminIdx === -1) {
+                state.members.unshift({ ...FOUNDER_ADMIN });
+            } else {
+                state.members[adminIdx] = {
+                    ...state.members[adminIdx],
+                    name: FOUNDER_ADMIN.name,
+                    username: FOUNDER_ADMIN.username,
+                    password: FOUNDER_ADMIN.password,
+                    role: 'admin',
+                    status: 'approved'
+                };
+            }
+            saveMembersToStorage();
+            updateEntryClaimUI();
+        }
+
+        function saveMembersToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.members));
+            } catch (e) {}
+            updateEntryClaimUI();
+        }
+
+        function updateEntryClaimUI() {
+            const hint = document.getElementById('entry-role-hint');
+            const badge = document.getElementById('admin-claim-badge');
+            const submitBtn = document.getElementById('entry-submit-btn');
+            if (!hint || !badge || !submitBtn) return;
+
+            hint.textContent = 'Sign in with your Username & Password • New signups join as Members';
+            badge.textContent = 'N.A.D.H Squad Lounge';
+            if (entryMode === 'signup') {
+                submitBtn.textContent = 'Create Member Account & Request Join';
+            } else {
+                submitBtn.textContent = 'Login to N.A.D.H';
+            }
+        }
+
+        function resetSquadAccounts() {
+            state.members = [{ ...FOUNDER_ADMIN }];
+            currentUser = null;
+            saveMembersToStorage();
+            updateEntryClaimUI();
+            showToast(`Accounts reset! Founder Admin is @${FOUNDER_ADMIN.username} (Pass: ${FOUNDER_ADMIN.password})`);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && (e.key === 'X' || e.key === 'x')) {
+                e.preventDefault();
+                const isHidden = document.getElementById('stealth-overlay').classList.contains('hidden');
+                toggleStealthMode(isHidden);
+            }
+        });
+
+        function nowTime() {
+            return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('nadh-toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+        }
+
+        function toggleStealthMode(enable) {
+            const overlay = document.getElementById('stealth-overlay');
+            if (enable) overlay.classList.remove('hidden');
+            else overlay.classList.add('hidden');
+        }
+
+        function copySquadInvite() {
+            const inviteText = `Join ${state.groupProfile.name}!\nOpen the N.A.D.H Squad Chat link, select "Create Account", and enter your Username & Password for Admin approval.`;
+            const ta = document.createElement('textarea');
+            ta.value = inviteText;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('N.A.D.H Squad Invite copied to clipboard!');
+            } catch (err) {
+                showToast('Invite ready to share with N.A.D.H!');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function toggleSearchBar() {
+            const bar = document.getElementById('chat-search-bar');
+            if (bar.classList.contains('hidden')) {
+                bar.classList.remove('hidden');
+                bar.classList.add('flex');
+                document.getElementById('chat-search-input').focus();
+            } else {
+                clearSearchFilter();
+            }
+        }
+
+        function clearSearchFilter() {
+            const bar = document.getElementById('chat-search-bar');
+            bar.classList.add('hidden');
+            bar.classList.remove('flex');
+            document.getElementById('chat-search-input').value = '';
+            renderMessages();
+        }
+
+        function setEntryMode(mode) {
+            entryMode = mode;
+            const bSignup = document.getElementById('btn-mode-signup');
+            const bLogin = document.getElementById('btn-mode-login');
+            const extraName = document.getElementById('signup-extra-name');
+            const extraConfirm = document.getElementById('signup-extra-confirm');
+            const card = document.getElementById('entry-card');
+            const topBar = document.getElementById('entry-top-bar');
+            const pill = document.getElementById('entry-pill-badge');
+            const logoBox = document.getElementById('entry-logo-box');
+            const mainTitle = document.getElementById('entry-main-title');
+            const lblUser = document.getElementById('lbl-username');
+            const lblPass = document.getElementById('lbl-password');
+            const inpUser = document.getElementById('entry-username');
+            const inpPass = document.getElementById('entry-password');
+            const submitBtn = document.getElementById('entry-submit-btn');
+
+            if (mode === 'signup') {
+                bSignup.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-md transition';
+                bLogin.className = 'py-2.5 rounded-xl text-xs font-semibold text-cyan-100/75 hover:text-white transition';
+                extraName.classList.remove('hidden');
+                extraConfirm.classList.remove('hidden');
+
+                card.className = 'w-full max-w-md glass-panel rounded-3xl overflow-hidden relative transition-all duration-300 border-emerald-400/35';
+                topBar.className = 'h-1.5 w-full bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-300 transition-all duration-300';
+                pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-bold tracking-widest uppercase text-emerald-200';
+                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> New Squad Registration';
+                logoBox.className = 'w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500/25 via-cyan-500/20 to-teal-500/25 border border-emerald-400/50 flex items-center justify-center shadow-xl shadow-emerald-950/60 transition-all p-2';
+                mainTitle.className = 'font-display text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-amber-200 bg-clip-text text-transparent';
+                mainTitle.textContent = 'Join N.A.D.H Squad';
+                lblUser.textContent = 'Choose Username';
+                lblPass.textContent = 'Create Password (Min 4 chars)';
+                inpUser.placeholder = 'e.g. nimar_nadh';
+                inpPass.placeholder = 'Create strong password';
+                submitBtn.className = 'w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-300 hover:brightness-105 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-950/60 transition';
+            } else {
+                bLogin.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-cyan-500 to-sky-400 text-slate-950 shadow-md transition';
+                bSignup.className = 'py-2.5 rounded-xl text-xs font-semibold text-cyan-100/75 hover:text-white transition';
+                extraName.classList.add('hidden');
+                extraConfirm.classList.add('hidden');
+
+                card.className = 'w-full max-w-md glass-panel rounded-3xl overflow-hidden relative transition-all duration-300 border-cyan-400/35';
+                topBar.className = 'h-1.5 w-full bg-gradient-to-r from-sky-500 via-cyan-400 to-blue-500 transition-all duration-300';
+                pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-bold tracking-widest uppercase text-cyan-200';
+                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Member Quick Access';
+                logoBox.className = 'w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-cyan-500/25 via-sky-500/20 to-blue-500/25 border border-cyan-400/50 flex items-center justify-center shadow-xl shadow-cyan-950/60 transition-all p-2';
+                mainTitle.className = 'font-display text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-sky-200 bg-clip-text text-transparent';
+                mainTitle.textContent = 'Welcome Back';
+                lblUser.textContent = 'Username';
+                lblPass.textContent = 'Password';
+                inpUser.placeholder = 'Enter your username';
+                inpPass.placeholder = 'Enter your password';
+                submitBtn.className = 'w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-400 hover:brightness-105 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-950/60 transition';
+            }
+            updateEntryClaimUI();
+        }
+
+        function showView(name) {
+            document.getElementById('view-entry').classList.add('hidden');
+            document.getElementById('view-waiting').classList.add('hidden');
+            document.getElementById('view-chat').classList.add('hidden');
+            if (name === 'entry') {
+                document.getElementById('view-entry').classList.remove('hidden');
+                updateEntryClaimUI();
+            }
+            if (name === 'waiting') document.getElementById('view-waiting').classList.remove('hidden');
+            if (name === 'chat') document.getElementById('view-chat').classList.remove('hidden');
+        }
+
+        function backToEntry() {
+            showView('entry');
+        }
+
+        function submitEntry() {
+            const displayNameInput = document.getElementById('entry-display-name').value.trim();
+            const rawUsername = document.getElementById('entry-username').value.trim();
+            const passwordVal = document.getElementById('entry-password').value;
+            const confirmPasswordVal = document.getElementById('entry-confirm-password').value;
+
+            if (!rawUsername || !passwordVal) {
+                showToast('Please enter both Username and Password.');
+                return;
+            }
+            if (passwordVal.length < 4) {
+                showToast('Password must be at least 4 characters.');
+                return;
+            }
+
+            const usernameKey = rawUsername.toLowerCase();
+            const existing = state.members.find(m => m.username.toLowerCase() === usernameKey);
+
+            if (entryMode === 'signup') {
+                if (passwordVal !== confirmPasswordVal) {
+                    showToast('Passwords do not match! Check Confirm Password.');
+                    return;
+                }
+                if (existing) {
+                    showToast('Username already exists! Switch to Login.');
+                    return;
+                }
+
+                const hasAdmin = state.members.some(m => m.role === 'admin');
+                const isFirstAdmin = !hasAdmin;
+                const finalDisplayName = displayNameInput || rawUsername;
+
+                const newUser = {
+                    id: 'u_' + Date.now(),
+                    name: finalDisplayName,
+                    username: rawUsername,
+                    password: passwordVal,
+                    role: isFirstAdmin ? 'admin' : 'member',
+                    status: isFirstAdmin ? 'approved' : 'pending',
+                    online: true
+                };
+
+                state.members.push(newUser);
+                saveMembersToStorage();
+                currentUser = newUser;
+
+                if (isFirstAdmin) {
+                    state.messages.push({
+                        id: 'm_admin_' + Date.now(),
+                        sender: 'System',
+                        role: 'system',
+                        type: 'text',
+                        text: `${newUser.name} (${newUser.username}) is active as N.A.D.H Admin!`,
+                        time: nowTime()
+                    });
+                    enterChatWorkspace();
+                    showToast('Entered as N.A.D.H Admin.');
+                } else {
+                    renderSidebar();
+                    document.getElementById('waiting-desc').textContent = `Hi ${newUser.name} (${newUser.username}), your member account is created and waiting for N.A.D.H Admin approval.`;
+                    showView('waiting');
+                    showToast('Member account created! Waiting for Admin approval.');
+                }
+            } else {
+                if (!existing) {
+                    showToast('Account not found! Click "Create Account" to register as a member.');
+                    return;
+                }
+                if (existing.password !== passwordVal) {
+                    showToast('Incorrect password! Try again.');
+                    return;
+                }
+                if (existing.status === 'rejected') {
+                    showToast('Your join request was declined by the Admin.');
+                    return;
+                }
+
+                existing.online = true;
+                saveMembersToStorage();
+                currentUser = existing;
+
+                if (existing.status === 'approved') {
+                    enterChatWorkspace();
+                    showToast(`Welcome back ${existing.name}!`);
+                } else {
+                    document.getElementById('waiting-desc').textContent = `Hi ${existing.username}, your account is still waiting for Admin approval.`;
+                    showView('waiting');
+                }
+            }
+        }
+
+        function simulateMemberRequest() {
+            const idx = requestCounter++;
+            const newReq = {
+                id: 'u_req_' + Date.now() + '_' + idx,
+                name: `friend_${idx}`,
+                username: `friend_${idx}`,
+                password: 'pass' + idx,
+                role: 'member',
+                status: 'pending',
+                online: true
+            };
+            state.members.push(newReq);
+            saveMembersToStorage();
+            renderSidebar();
+            showToast(`New join request from @${newReq.username}`);
+        }
+
+        function approveMember(id) {
+            const m = state.members.find(u => u.id === id);
+            if (!m) return;
+            m.status = 'approved';
+            saveMembersToStorage();
+            state.messages.push({
+                id: 'm_sys_' + Date.now(),
+                sender: 'System',
+                role: 'system',
+                type: 'text',
+                text: `@${m.username} was approved into N.A.D.H Squad.`,
+                time: nowTime()
+            });
+            renderSidebar();
+            renderMessages();
+            showToast(`@${m.username} allowed into N.A.D.H!`);
+        }
+
+        function rejectMember(id) {
+            const m = state.members.find(u => u.id === id);
+            if (!m) return;
+            m.status = 'rejected';
+            saveMembersToStorage();
+            renderSidebar();
+            showToast(`Declined @${m.username}`);
+        }
+
+        function approveCurrentWaitingUser() {
+            if (!currentUser) return;
+            currentUser.status = 'approved';
+            if (!state.members.some(m => m.id === currentUser.id)) {
+                state.members.push(currentUser);
+            }
+            saveMembersToStorage();
+            enterChatWorkspace();
+        }
+
+        function enterChatWorkspace() {
+            document.getElementById('me-name').textContent = currentUser.name;
+            document.getElementById('me-avatar').textContent = currentUser.name.slice(0, 2).toUpperCase();
+            const badge = document.getElementById('me-badge');
+            badge.textContent = currentUser.role === 'admin' ? 'ADMIN' : 'MEMBER';
+            showView('chat');
+            renderSidebar();
+            renderMessages();
+        }
+
+        function renderSidebar() {
+            const pending = state.members.filter(m => m.status === 'pending');
+            const approved = state.members.filter(m => m.status === 'approved');
+
+            document.getElementById('pending-count').textContent = pending.length;
+            document.getElementById('member-count').textContent = approved.length;
+
+            const pBox = document.getElementById('pending-list');
+            if (pending.length === 0) {
+                pBox.innerHTML = `<div class="text-xs text-cyan-100/60 glass-card rounded-2xl p-3 text-center">No pending requests</div>`;
+            } else {
+                pBox.innerHTML = pending.map(u => `
+                    <div class="glass-card rounded-2xl p-2.5 space-y-2">
+                        <div class="text-xs font-bold text-white truncate">@${escapeHtml(u.username || u.name)}</div>
+                        <div class="text-[11px] text-cyan-100/70 truncate">Pending Squad Approval</div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="approveMember('${u.id}')" class="py-1 rounded-lg bg-gradient-to-r from-cyan-500 to-emerald-400 text-slate-950 text-[11px] font-extrabold">Allow</button>
+                            <button type="button" onclick="rejectMember('${u.id}')" class="py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 text-[11px] font-semibold">Reject</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const mBox = document.getElementById('members-list');
+            const isAdminViewer = currentUser && currentUser.role === 'admin';
+            mBox.innerHTML = approved.map(u => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl glass-card text-xs">
+                    <span class="font-medium text-white truncate">${escapeHtml(u.name)} <span class="text-[10px] text-cyan-300/75">@${escapeHtml(u.username || u.name)}</span></span>
+                    <span class="text-[10px] font-extrabold ${isAdminViewer && u.role === 'admin' ? 'text-emerald-300' : 'text-cyan-300'}">${isAdminViewer && u.role === 'admin' ? 'ADMIN' : 'MEMBER'}</span>
+                </div>
+            `).join('');
+
+            applyGroupProfileUI();
+        }
+
+        function getNadhDefaultLogoSvg() {
+            return `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" stroke="#22D3EE" stroke-width="5" fill="rgba(8,32,46,0.95)"/>
+                <path d="M35 76V44L53 76V44" stroke="#34D399" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M67 44V76M85 44V76M67 60H85" stroke="#ECFEFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="60" cy="23" r="4" fill="#FBBF24"/>
+            </svg>`;
+        }
+
+        function applyGroupProfileUI() {
+            const gp = state.groupProfile;
+            document.getElementById('group-title-display').textContent = gp.name || 'N.A.D.H Private Squad';
+            const avatarEl = document.getElementById('group-avatar-display');
+            if (gp.photoData) {
+                avatarEl.classList.remove('p-1');
+                avatarEl.innerHTML = `<img src="${gp.photoData}" alt="Group Avatar" class="w-full h-full object-cover">`;
+            } else if (!gp.badge || gp.badge.toUpperCase() === 'NADH' || gp.badge.toUpperCase() === 'NDH') {
+                avatarEl.classList.add('p-1');
+                avatarEl.innerHTML = getNadhDefaultLogoSvg();
+            } else {
+                avatarEl.classList.remove('p-1');
+                avatarEl.textContent = gp.badge.slice(0, 4).toUpperCase();
+            }
+
+            const approved = state.members.filter(m => m.status === 'approved');
+            const names = approved.map(u => u.name).join(', ');
+            const baseTag = gp.tagline || 'Tag @nexus for AI text, images & files';
+            document.getElementById('chat-subtitle').textContent = names ? `${baseTag} • ${names}` : baseTag;
+        }
+
+        function openGroupProfileModal() {
+            const gp = state.groupProfile;
+            draftGroupPhoto = gp.photoData || null;
+            document.getElementById('edit-group-name').value = gp.name || '';
+            document.getElementById('edit-group-badge').value = gp.badge || 'NADH';
+            document.getElementById('edit-group-tagline').value = gp.tagline || '';
+            renderGroupProfilePreview();
+            document.getElementById('group-profile-modal').classList.remove('hidden');
+        }
+
+        function closeGroupProfileModal() {
+            document.getElementById('group-profile-modal').classList.add('hidden');
+        }
+
+        function renderGroupProfilePreview() {
+            const preview = document.getElementById('group-profile-preview');
+            const badgeText = (document.getElementById('edit-group-badge').value || 'NADH').slice(0, 4).toUpperCase();
+            if (draftGroupPhoto) {
+                preview.classList.remove('p-1.5');
+                preview.innerHTML = `<img src="${draftGroupPhoto}" alt="Preview" class="w-full h-full object-cover">`;
+            } else if (badgeText === 'NADH' || badgeText === 'NDH') {
+                preview.classList.add('p-1.5');
+                preview.innerHTML = getNadhDefaultLogoSvg();
+            } else {
+                preview.classList.remove('p-1.5');
+                preview.textContent = badgeText;
+            }
+        }
+
+        function handleGroupPhotoChange(e) {
+            const f = e.target.files[0];
+            if (!f) return;
+            e.target.value = '';
+            const reader = new FileReader();
+            reader.onload = () => {
+                draftGroupPhoto = reader.result;
+                renderGroupProfilePreview();
+            };
+            reader.readAsDataURL(f);
+        }
+
+        function resetGroupPhoto() {
+            draftGroupPhoto = null;
+            renderGroupProfilePreview();
+        }
+
+        function saveGroupProfile() {
+            const nameVal = document.getElementById('edit-group-name').value.trim() || 'N.A.D.H Private Squad';
+            const badgeVal = (document.getElementById('edit-group-badge').value.trim() || 'NADH').slice(0, 4).toUpperCase();
+            const taglineVal = document.getElementById('edit-group-tagline').value.trim() || 'Tag @nexus for AI text, images & files';
+
+            state.groupProfile = {
+                name: nameVal,
+                badge: badgeVal,
+                tagline: taglineVal,
+                photoData: draftGroupPhoto
+            };
+
+            applyGroupProfileUI();
+            state.messages.push({
+                id: 'm_prof_' + Date.now(),
+                sender: 'System',
+                role: 'system',
+                type: 'text',
+                text: `Group profile updated to "${nameVal}".`,
+                time: nowTime()
+            });
+            renderMessages();
+            closeGroupProfileModal();
+            showToast('N.A.D.H group profile updated!');
+        }
+
+        function openPollModal() {
+            document.getElementById('poll-question').value = '';
+            document.getElementById('poll-opt-1').value = '';
+            document.getElementById('poll-opt-2').value = '';
+            document.getElementById('poll-opt-3').value = '';
+            document.getElementById('poll-modal').classList.remove('hidden');
+        }
+
+        function closePollModal() {
+            document.getElementById('poll-modal').classList.add('hidden');
+        }
+
+        function createSquadPoll() {
+            const q = document.getElementById('poll-question').value.trim();
+            const opts = [
+                document.getElementById('poll-opt-1').value.trim(),
+                document.getElementById('poll-opt-2').value.trim(),
+                document.getElementById('poll-opt-3').value.trim()
+            ].filter(Boolean);
+
+            if (!q || opts.length < 2) {
+                showToast('Enter a question and at least 2 options.');
+                return;
+            }
+
+            const senderName = currentUser ? currentUser.name : 'Admin';
+            const senderRole = currentUser ? currentUser.role : 'admin';
+
+            state.messages.push({
+                id: 'm_poll_' + Date.now(),
+                sender: senderName,
+                role: senderRole,
+                type: 'poll',
+                text: q,
+                pollOptions: opts.map((label, i) => ({ id: 'opt_' + i, label, voters: [] })),
+                reactions: {},
+                time: nowTime()
+            });
+
+            closePollModal();
+            renderMessages();
+            showToast('Squad Poll posted!');
+        }
+
+        function voteSquadPoll(msgId, optId) {
+            const msg = state.messages.find(m => m.id === msgId);
+            if (!msg || !msg.pollOptions) return;
+            const voter = currentUser ? currentUser.name : 'Admin';
+
+            msg.pollOptions.forEach(o => {
+                const already = o.voters.includes(voter);
+                o.voters = o.voters.filter(v => v !== voter);
+                if (o.id === optId && !already) {
+                    o.voters.push(voter);
+                }
+            });
+            renderMessages();
+        }
+
+        function handleChatFileSelect(e) {
+            const f = e.target.files[0];
+            if (!f) return;
+            e.target.value = '';
+            const reader = new FileReader();
+            reader.onload = () => {
+                pendingFile = {
+                    name: f.name,
+                    size: (f.size / 1024).toFixed(1) + ' KB',
+                    isImage: f.type.startsWith('image/'),
+                    dataUrl: reader.result
+                };
+                document.getElementById('chat-file-label').textContent = `${pendingFile.name} (${pendingFile.size})`;
+                document.getElementById('chat-file-preview').classList.remove('hidden');
+                document.getElementById('chat-file-preview').classList.add('flex');
+            };
+            reader.readAsDataURL(f);
+        }
+
+        function clearChatFile() {
+            pendingFile = null;
+            document.getElementById('chat-file-preview').classList.add('hidden');
+            document.getElementById('chat-file-preview').classList.remove('flex');
+        }
+
+        async function sendSquadMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text && !pendingFile) return;
+
+            const senderName = currentUser ? currentUser.name : 'Admin';
+            const senderRole = currentUser ? currentUser.role : 'admin';
+            const replySnap = replyTarget ? { ...replyTarget } : null;
+
+            if (pendingFile) {
+                state.messages.push({
+                    id: 'm_' + Date.now(),
+                    sender: senderName,
+                    role: senderRole,
+                    type: pendingFile.isImage ? 'image' : 'file',
+                    text: text,
+                    fileName: pendingFile.name,
+                    fileSize: pendingFile.size,
+                    imageData: pendingFile.isImage ? pendingFile.dataUrl : null,
+                    fileData: !pendingFile.isImage ? pendingFile.dataUrl : null,
+                    replyTo: replySnap,
+                    reactions: {},
+                    time: nowTime()
+                });
+                clearChatFile();
+            }
+
+            if (text) {
+                state.messages.push({
+                    id: 'm_' + (Date.now() + 1),
+                    sender: senderName,
+                    role: senderRole,
+                    type: 'text',
+                    text: text,
+                    replyTo: replySnap,
+                    reactions: {},
+                    time: nowTime()
+                });
+            }
+
+            input.value = '';
+            clearReplyTarget();
+            renderMessages();
+
+            if (/(^|\s)@(nexus|ai)\b/i.test(text)) {
+                const cleaned = text.replace(/@(nexus|ai)\b/gi, '').trim() || 'Hello NEXUS';
+                await handleGroupNexusTrigger(cleaned, senderName);
+            }
+        }
+
+        function setReplyTarget(msgId) {
+            const target = state.messages.find(m => m.id === msgId);
+            if (!target) return;
+            replyTarget = {
+                id: target.id,
+                sender: target.sender,
+                snippet: target.text || (target.type === 'audio' ? '🎤 Voice Note' : (target.fileName || 'Attachment'))
+            };
+            document.getElementById('reply-preview-sender').textContent = `Replying to ${replyTarget.sender}`;
+            document.getElementById('reply-preview-text').textContent = replyTarget.snippet;
+            document.getElementById('reply-preview-bar').classList.remove('hidden');
+            document.getElementById('reply-preview-bar').classList.add('flex');
+            document.getElementById('chat-input').focus();
+        }
+
+        function clearReplyTarget() {
+            replyTarget = null;
+            document.getElementById('reply-preview-bar').classList.add('hidden');
+            document.getElementById('reply-preview-bar').classList.remove('flex');
+        }
+
+        function toggleReaction(msgId, emoji) {
+            const msg = state.messages.find(m => m.id === msgId);
+            if (!msg) return;
+            if (!msg.reactions) msg.reactions = {};
+            const actor = currentUser ? currentUser.name : 'Admin';
+            const list = msg.reactions[emoji] || [];
+            if (list.includes(actor)) {
+                msg.reactions[emoji] = list.filter(u => u !== actor);
+                if (msg.reactions[emoji].length === 0) delete msg.reactions[emoji];
+            } else {
+                msg.reactions[emoji] = [...list, actor];
+            }
+            renderMessages();
+        }
+
+        async function toggleVoiceRecording() {
+            const btn = document.getElementById('voice-rec-btn');
+            if (!isRecordingVoice) {
+                try {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        showToast('Microphone not supported in this browser.');
+                        return;
+                    }
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    mediaRecorder.ondataavailable = e => {
+                        if (e.data && e.data.size > 0) audioChunks.push(e.data);
+                    };
+                    mediaRecorder.onstop = () => {
+                        stream.getTracks().forEach(t => t.stop());
+                        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            const senderName = currentUser ? currentUser.name : 'Admin';
+                            const senderRole = currentUser ? currentUser.role : 'admin';
+                            state.messages.push({
+                                id: 'm_aud_' + Date.now(),
+                                sender: senderName,
+                                role: senderRole,
+                                type: 'audio',
+                                text: '',
+                                audioData: reader.result,
+                                replyTo: replyTarget ? { ...replyTarget } : null,
+                                reactions: {},
+                                time: nowTime()
+                            });
+                            clearReplyTarget();
+                            renderMessages();
+                            showToast('Voice note sent!');
+                        };
+                        reader.readAsDataURL(blob);
+                    };
+                    mediaRecorder.start();
+                    isRecordingVoice = true;
+                    btn.textContent = '⏹️';
+                    btn.className = 'p-2 rounded-xl bg-red-600/30 border border-red-400 text-red-200 text-xs font-bold shrink-0 animate-pulse';
+                    showToast('Recording voice note... tap again to send.');
+                } catch (err) {
+                    showToast('Microphone permission denied or unavailable.');
+                }
+            } else {
+                isRecordingVoice = false;
+                btn.textContent = '🎤';
+                btn.className = 'p-2 rounded-xl bg-white/[0.05] hover:bg-cyan-500/25 text-cyan-200 text-xs font-bold shrink-0 transition';
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                    mediaRecorder.stop();
+                }
+            }
+        }
+
+        function isImagePrompt(str) {
+            return /\b(draw|generate\s+(an?\s+)?(image|pic|picture|photo|art|wallpaper|logo)|create\s+(an?\s+)?(image|pic|picture|photo|art)|make\s+(an?\s+)?(image|pic|picture|photo|art)|paint|sketch)\b/i.test(str);
+        }
+
+        async function generateNexusImage(prompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseModalities: ['IMAGE'],
+                        imageConfig: { aspectRatio: '1:1' }
+                    }
+                })
+            });
+            if (!res.ok) throw new Error('Image API failed');
+            const data = await res.json();
+            const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (!part?.inlineData?.data) throw new Error('No image data');
+            return `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+        }
+
+        async function generateNexusText(prompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    systemInstruction: {
+                        parts: [{ text: 'You are NEXUS AI inside N.A.D.H private squad chat. Reply clearly and concisely in Tamil, Tanglish, or English matching the user.' }]
+                    },
+                    contents: [{ role: 'user', parts: [{ text: prompt }] }]
+                })
+            });
+            if (!res.ok) throw new Error('Text API failed');
+            const data = await res.json();
+            return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || 'NEXUS is online!';
+        }
+
+        async function handleGroupNexusTrigger(prompt, askerName) {
+            const chip = document.getElementById('nexus-status-chip');
+            chip.classList.remove('hidden');
+            try {
+                if (isImagePrompt(prompt)) {
+                    const imgUrl = await generateNexusImage(prompt);
+                    state.messages.push({
+                        id: 'm_nx_' + Date.now(),
+                        sender: 'NEXUS AI',
+                        role: 'ai',
+                        type: 'image',
+                        text: `🎨 Generated for ${askerName}: ${prompt}`,
+                        imageData: imgUrl,
+                        reactions: {},
+                        time: nowTime()
+                    });
+                } else {
+                    const reply = await generateNexusText(`${askerName} asked: ${prompt}`);
+                    state.messages.push({
+                        id: 'm_nx_' + Date.now(),
+                        sender: 'NEXUS AI',
+                        role: 'ai',
+                        type: 'text',
+                        text: reply,
+                        reactions: {},
+                        time: nowTime()
+                    });
+                }
+                renderMessages();
+            } catch (e) {
+                state.messages.push({
+                    id: 'm_nx_err_' + Date.now(),
+                    sender: 'NEXUS AI',
+                    role: 'ai',
+                    type: 'text',
+                    text: 'NEXUS AI is ready — try again in a moment!',
+                    reactions: {},
+                    time: nowTime()
+                });
+                renderMessages();
+            } finally {
+                chip.classList.add('hidden');
+            }
+        }
+
+        function toggleNexusPanel(show) {
+            const panel = document.getElementById('nexus-panel');
+            if (show) {
+                panel.classList.remove('hidden');
+                panel.classList.add('flex');
+            } else {
+                panel.classList.add('hidden');
+                panel.classList.remove('flex');
+            }
+        }
+
+        function handleNexusFileSelect(e) {
+            const f = e.target.files[0];
+            if (!f) return;
+            e.target.value = '';
+            const reader = new FileReader();
+            reader.onload = () => {
+                nexusFile = {
+                    name: f.name,
+                    size: (f.size / 1024).toFixed(1) + ' KB',
+                    isImage: f.type.startsWith('image/'),
+                    dataUrl: reader.result,
+                    textSnippet: !f.type.startsWith('image/') && f.size < 25000 ? String(reader.result).slice(0, 4000) : ''
+                };
+                document.getElementById('nexus-file-name').textContent = `${nexusFile.name} (${nexusFile.size})`;
+                document.getElementById('nexus-file-strip').classList.remove('hidden');
+                document.getElementById('nexus-file-strip').classList.add('flex');
+            };
+            if (f.type.startsWith('image/')) reader.readAsDataURL(f);
+            else reader.readAsText(f);
+        }
+
+        function clearNexusFile() {
+            nexusFile = null;
+            document.getElementById('nexus-file-strip').classList.add('hidden');
+            document.getElementById('nexus-file-strip').classList.remove('flex');
+        }
+
+        function runNexusPrompt(text) {
+            document.getElementById('nexus-input').value = text;
+            sendNexusDirect();
+        }
+
+        async function sendNexusDirect() {
+            const input = document.getElementById('nexus-input');
+            const prompt = input.value.trim();
+            const fileSnap = nexusFile;
+            if (!prompt && !fileSnap) return;
+
+            input.value = '';
+            clearNexusFile();
+
+            nexusHistory.push({
+                role: 'user',
+                text: prompt || `Attached file: ${fileSnap.name}`,
+                fileName: fileSnap ? fileSnap.name : null
+            });
+            renderNexusHistory();
+
+            try {
+                if (fileSnap) {
+                    const summaryPrompt = `${prompt || 'Summarize and review this file for N.A.D.H squad'}: File "${fileSnap.name}" (${fileSnap.size}). ${fileSnap.textSnippet ? 'Content: ' + fileSnap.textSnippet : ''}`;
+                    const ans = await generateNexusText(summaryPrompt);
+                    nexusHistory.push({ role: 'ai', type: 'text', text: ans, fileName: fileSnap.name });
+                } else if (isImagePrompt(prompt)) {
+                    const imgData = await generateNexusImage(prompt);
+                    nexusHistory.push({ role: 'ai', type: 'image', text: prompt, imageData: imgData });
+                } else {
+                    const ans = await generateNexusText(prompt);
+                    nexusHistory.push({ role: 'ai', type: 'text', text: ans });
+                }
+            } catch (e) {
+                nexusHistory.push({ role: 'ai', type: 'text', text: 'Could not reach NEXUS service right now.' });
+            }
+            renderNexusHistory();
+        }
+
+        function shareNexusItemToSquad(index) {
+            const item = nexusHistory[index];
+            if (!item || item.role !== 'ai') return;
+            state.messages.push({
+                id: 'm_share_' + Date.now(),
+                sender: 'NEXUS AI',
+                role: 'ai',
+                type: item.type === 'image' ? 'image' : 'text',
+                text: item.type === 'image' ? `✨ ${item.text}` : `✨ Shared from NEXUS AI:\n${item.text}`,
+                imageData: item.imageData || null,
+                reactions: {},
+                time: nowTime()
+            });
+            renderMessages();
+            showToast('Shared to N.A.D.H Chat!');
+        }
+
+        function renderNexusHistory() {
+            const box = document.getElementById('nexus-messages');
+            const intro = box.firstElementChild;
+            box.innerHTML = '';
+            if (intro) box.appendChild(intro);
+
+            nexusHistory.forEach((m, idx) => {
+                const div = document.createElement('div');
+                if (m.role === 'user') {
+                    div.className = 'self-end max-w-[85%] bubble-me px-3.5 py-2 text-xs text-slate-950 font-semibold';
+                    div.textContent = m.text;
+                } else {
+                    div.className = 'self-start max-w-[90%] bubble-nexus px-3.5 py-2.5 text-xs text-cyan-50 space-y-2';
+                    const imgHtml = m.type === 'image' && m.imageData
+                        ? `<img src="${m.imageData}" alt="NEXUS art" class="w-full max-h-52 object-cover rounded-lg border border-emerald-400/35">`
+                        : '';
+                    div.innerHTML = `
+                        <div class="font-bold text-emerald-300 text-[11px]">NEXUS AI ${m.fileName ? `• ${escapeHtml(m.fileName)}` : ''}</div>
+                        ${imgHtml}
+                        <div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(m.text)}</div>
+                        <button type="button" onclick="shareNexusItemToSquad(${idx})" class="text-[11px] font-bold text-cyan-300 hover:text-white underline">
+                            Share to Squad Chat
+                        </button>
+                    `;
+                }
+                box.appendChild(div);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function clearSquadChat() {
+            state.messages = [{
+                id: 'm_cleared_' + Date.now(),
+                sender: 'System',
+                role: 'system',
+                type: 'text',
+                text: 'Squad messages cleared by Admin.',
+                time: nowTime()
+            }];
+            renderMessages();
+            showToast('Squad chat cleared!');
+        }
+
+        function renderMessages() {
+            const box = document.getElementById('chat-messages');
+            const query = (document.getElementById('chat-search-input')?.value || '').trim().toLowerCase();
+            box.innerHTML = '';
+
+            const filtered = query
+                ? state.messages.filter(m =>
+                    (m.text || '').toLowerCase().includes(query) ||
+                    (m.sender || '').toLowerCase().includes(query) ||
+                    (m.fileName || '').toLowerCase().includes(query)
+                )
+                : state.messages;
+
+            filtered.forEach(m => {
+                if (m.role === 'system') {
+                    const sys = document.createElement('div');
+                    sys.className = 'mx-auto px-3.5 py-1 rounded-full glass-card text-[11px] text-cyan-200/80 text-center';
+                    sys.textContent = m.text;
+                    box.appendChild(sys);
+                    return;
+                }
+
+                const isMe = currentUser && m.sender === currentUser.name && m.role !== 'ai';
+                const isAi = m.role === 'ai';
+                const wrap = document.createElement('div');
+                wrap.className = `msg-row flex flex-col max-w-[85%] sm:max-w-[68%] ${isMe ? 'self-end items-end' : 'self-start items-start'}`;
+
+                const bubbleCls = isMe ? 'bubble-me' : (isAi ? 'bubble-nexus' : 'bubble-member');
+                const mainTextCls = isMe ? 'text-slate-950 font-medium' : 'text-cyan-50';
+                const timeTextCls = isMe ? 'text-slate-900/75 text-right' : 'text-cyan-200/65 text-left';
+
+                let contentHtml = '';
+                if (m.replyTo) {
+                    contentHtml += `<div class="mb-1.5 px-2.5 py-1.5 rounded-lg bg-black/25 border-l-2 border-cyan-300 text-[11px]"><div class="font-bold text-cyan-200 truncate">${escapeHtml(m.replyTo.sender)}</div><div class="text-cyan-100/80 truncate">${escapeHtml(m.replyTo.snippet || '')}</div></div>`;
+                }
+                if (m.type === 'image' && m.imageData) {
+                    contentHtml += `<img src="${m.imageData}" alt="Shared image" class="max-h-60 w-auto rounded-xl object-cover mb-1.5 border border-cyan-400/25">`;
+                } else if (m.type === 'file' && m.fileData) {
+                    contentHtml += `<a href="${m.fileData}" download="${escapeHtml(m.fileName || 'file')}" class="block mb-1.5 px-3 py-2 rounded-xl bg-black/30 border border-cyan-400/30 text-xs font-semibold text-cyan-200 hover:text-white truncate">📄 ${escapeHtml(m.fileName || 'File')} (${escapeHtml(m.fileSize || '')}) — Download</a>`;
+                } else if (m.type === 'audio' && m.audioData) {
+                    contentHtml += `<audio controls src="${m.audioData}" class="w-56 max-w-full h-9 mb-1"></audio>`;
+                } else if (m.type === 'poll' && m.pollOptions) {
+                    const totalVotes = m.pollOptions.reduce((sum, o) => sum + o.voters.length, 0);
+                    const voterName = currentUser ? currentUser.name : 'Admin';
+                    contentHtml += `<div class="space-y-1.5 min-w-[210px] my-1">
+                        <div class="text-xs font-extrabold ${isMe ? 'text-slate-950' : 'text-cyan-200'}">📊 ${escapeHtml(m.text)}</div>
+                        ${m.pollOptions.map(o => {
+                            const pct = totalVotes > 0 ? Math.round((o.voters.length / totalVotes) * 100) : 0;
+                            const voted = o.voters.includes(voterName);
+                            return `<button type="button" onclick="voteSquadPoll('${m.id}', '${o.id}')" class="w-full text-left px-2.5 py-1.5 rounded-lg border ${voted ? 'border-emerald-300 bg-black/35' : 'border-cyan-400/25 bg-black/25'} hover:bg-black/35 transition">
+                                <div class="flex items-center justify-between text-xs font-semibold text-white">
+                                    <span class="truncate">${escapeHtml(o.label)}</span>
+                                    <span class="text-[11px] text-cyan-200 ml-2">${o.voters.length} (${pct}%)</span>
+                                </div>
+                                <div class="w-full h-1 bg-black/40 rounded-full mt-1 overflow-hidden">
+                                    <div class="h-full bg-emerald-400 rounded-full" style="width:${pct}%"></div>
+                                </div>
+                            </button>`;
+                        }).join('')}
+                        <div class="text-[10px] ${isMe ? 'text-slate-900/80' : 'text-cyan-200/70'}">${totalVotes} vote(s) • Tap to vote</div>
+                    </div>`;
+                }
+
+                if (m.text && m.type !== 'poll') {
+                    contentHtml += `<div class="text-sm ${mainTextCls} whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(m.text)}</div>`;
+                }
+
+                const rxEntries = Object.entries(m.reactions || {}).filter(([, users]) => users && users.length > 0);
+                const rxBadgesHtml = rxEntries.length > 0
+                    ? `<div class="flex flex-wrap gap-1 mt-1.5 ${isMe ? 'justify-end' : 'justify-start'}">${rxEntries.map(([emo, users]) => `<button type="button" onclick="toggleReaction('${m.id}', '${emo}')" class="px-2 py-0.5 rounded-full bg-black/35 border border-cyan-300/30 text-[11px] text-cyan-100 inline-flex items-center gap-1">${emo} <span>${users.length}</span></button>`).join('')}</div>`
+                    : '';
+
+                const quickBarHtml = `<div class="msg-action-bar mt-1 flex items-center ${isMe ? 'justify-end' : 'justify-start'} gap-1.5 text-[11px] px-1">${QUICK_REACTIONS.map(emo => `<button type="button" onclick="toggleReaction('${m.id}', '${emo}')" class="hover:scale-115 transition px-1 py-0.5 rounded" title="React ${emo}">${emo}</button>`).join('')}<button type="button" onclick="setReplyTarget('${m.id}')" class="px-1.5 py-0.5 rounded text-cyan-300 hover:text-white hover:bg-cyan-500/20 font-semibold transition">Reply</button></div>`;
+
+                wrap.innerHTML = `
+                    <div class="${bubbleCls} px-3.5 py-2.5 w-fit max-w-full">
+                        ${!isMe ? `<div class="text-[11px] font-bold mb-1 truncate ${isAi ? 'text-emerald-300' : 'text-cyan-300'}">${escapeHtml(m.sender)} ${isAi ? '• AI' : ''}</div>` : ''}
+                        ${contentHtml}
+                        ${rxBadgesHtml}
+                        <div class="text-[10px] ${timeTextCls} mt-1">${escapeHtml(m.time || '')}</div>
+                    </div>
+                    ${quickBarHtml}
+                `;
+                box.appendChild(wrap);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        loadSavedMembers();
+        setEntryMode('login');
+    </script>
+</body>
+</html>
